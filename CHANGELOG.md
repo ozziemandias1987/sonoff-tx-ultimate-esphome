@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 (release candidate — 2027-01-01)
+## v1.0.0 (2027-01-01)
 
 - Unified physical layout, touch field and LED rendering packages for EU 1–4 gang.
 - ESP-NOW v2 owner-authoritative state, explicit ON/OFF requests, freshness diagnostics, and one transport per peer.
