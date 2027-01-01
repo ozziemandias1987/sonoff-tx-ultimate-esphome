@@ -1,5 +1,7 @@
 # Sonoff TX Ultimate — ESPHome EU
 
+[![Validate ESPHome profiles](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/workflows/validate.yml)
+
 [Polski](README.pl.md) · [Architecture](docs/architecture.md) · [ESP-NOW guide](docs/espnow.md) · [Validation](docs/validation.md)
 
 Modular ESPHome configurations for the **European (EU) Sonoff TX Ultimate**, with one to four touch fields and optional direct ESP-NOW control between devices. The same touch dispatcher and LED renderer work for local physical relays, remote virtual switches and physical relay mirrors.
@@ -90,12 +92,16 @@ RGB values are percentages; LED brightness is a fraction. The touch pulse should
 - Reference deployment: all four EU gang sizes compiled and installed; 1- and 4-gang standalone and a 2-/3-gang linked pair passed physical regression.
 - Three-node remote and mirror examples are based on earlier physical tests of the unified architecture. Those tests preceded the final timing/nightlight change; the three-node setup was restored to the normal pair afterward.
 - The standalone public 2-/3-gang examples use the tested geometry and generic local-relay package, but these exact profiles are not yet physically retested.
-- The sanitized public files need separate ESPHome validation/compilation; the workflow compiles all nine examples with dummy secrets. A static check or a successful build is not a hardware test.
+- All **nine public profiles** passed ESPHome 2026.12.3 configuration validation and firmware compilation in [GitHub Actions](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/runs/53153231459). CI uses example configuration values and a freshly generated temporary API key. A static check or a successful build is not a hardware test.
 
 Read [validation](docs/validation.md) for the full evidence and release gates.
 
 ## License and credits
 
-Proposed license for original contributions: MIT, see [LICENSE](LICENSE). The upstream component's license and attribution are preserved in [NOTICE](NOTICE.md) and its [own license](my_components/tx_ultimate_touch/LICENSE). The exact upstream component revision and full provenance of the historic YAML must be resolved before public distribution. ChatGPT contributed substantially to the architecture, code review, refactor, test design, and documentation; hardware verification was performed by the project owner.
+Original contributions are licensed under MIT; see [LICENSE](LICENSE). The original owner-developed YAML was built around the upstream touch component, whose license and attribution are preserved in [NOTICE](NOTICE.md) and its [own license](my_components/tx_ultimate_touch/LICENSE). The exact upstream component revision is not known.
+
+Thanks to **Robert D. Sokolowski (SmartDOM.HELP)** for sharing his working TX Ultimate configuration and touch-component variant for technical reference and review. Those reference files are not distributed in this repository.
+
+ChatGPT contributed substantially to the architecture, implementation, review, refactoring, tests and documentation; hardware verification was performed by the project owner.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting issues and suggesting changes.

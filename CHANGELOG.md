@@ -11,4 +11,4 @@
 - Nine anonymized profiles, English and Polish documentation, static checks and ESPHome compile CI.
 - Private source configuration, real network IDs, credentials, firmware images and migration scripts excluded.
 
-The physical reference deployment passed regression on all four final devices; public profiles are separate examples pending CI. See [validation](docs/validation.md) for precise hardware test coverage and remaining release gates.
+The physical reference deployment passed regression on all four final devices. All nine separate sanitized examples passed ESPHome 2026.12.3 validation and compilation in [CI run 53153231459](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/runs/53153231459). See [validation](docs/validation.md) for precise hardware test coverage and remaining release gates.

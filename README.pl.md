@@ -1,5 +1,7 @@
 # Sonoff TX Ultimate — ESPHome EU
 
+[![Validate ESPHome profiles](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/workflows/validate.yml)
+
 [English](README.md) · [Architektura](docs/architecture.md) · [ESP-NOW](docs/espnow.md) · [Walidacja](docs/validation.md)
 
 Modułowe konfiguracje ESPHome dla europejskich przełączników Sonoff TX Ultimate w wersjach 1–4 gang. Ten sam mechanizm obsługuje dotyk, podświetlenie, przekaźniki lokalne, pola zdalne i fizyczne kopie stanu przekaźnika.
@@ -69,10 +71,14 @@ Gdy stan właściciela jest nieaktualny, pole zdalne odrzuca komendy i ukrywa ws
 
 ## Testy
 
-Cztery urządzenia fizyczne — 1/4-gang standalone oraz para 2/3-gang — przeszły walidację, kompilację i testy po finalnych zmianach. Topologię trzech urządzeń i oba tryby dodatkowego panelu przetestowano na wcześniejszym etapie tej samej zunifikowanej architektury. Nie deklarujemy ponownego fizycznego testu dokładnie tych publicznych, zanonimizowanych plików. Szczegóły w [matrycy walidacji](docs/validation.md).
+Cztery urządzenia fizyczne — 1/4-gang standalone oraz para 2/3-gang — przeszły walidację, kompilację i testy po finalnych zmianach. Topologię trzech urządzeń i oba tryby dodatkowego panelu przetestowano na wcześniejszym etapie tej samej zunifikowanej architektury. Wszystkie **dziewięć publicznych profili** przeszło walidację i kompilację w ESPHome 2026.12.3 ([GitHub Actions](https://github.com/ozziemandias1987/sonoff-tx-ultimate-esphome/actions/runs/53153231459)). Nie deklarujemy ponownego fizycznego testu dokładnie tych publicznych, zanonimizowanych plików. Szczegóły w [matrycy walidacji](docs/validation.md).
 
 ## Autorstwo
 
-Oryginalny komponent dotykowy zachowuje licencję MIT SmartHome yourself. Dla własnych wkładów proponujemy MIT; przed publicznym udostępnieniem trzeba potwierdzić pochodzenie historycznych konfiguracji. ChatGPT wspierał projektowanie architektury, refaktoryzację, programowanie, testy i dokumentację. Testy sprzętowe wykonał właściciel projektu.
+Oryginalny komponent dotykowy zachowuje licencję MIT SmartHome yourself. Własne konfiguracje i wkłady autora projektu udostępniamy na licencji MIT. Dokładna rewizja pierwotnego komponentu nie jest znana.
+
+Podziękowania dla **Roberta D. Sokolowskiego (SmartDOM.HELP)** za udostępnienie jego działającej konfiguracji TX Ultimate i wariantu komponentu dotykowego do konsultacji technicznej oraz porównania. Udostępnione pliki referencyjne nie wchodzą w skład repozytorium.
+
+ChatGPT wspierał projektowanie architektury, refaktoryzację, programowanie, testy i dokumentację. Testy sprzętowe wykonał właściciel projektu.
 
 [LICENSE](LICENSE) · [NOTICE](NOTICE.md) · [CONTRIBUTING](CONTRIBUTING.md)
