@@ -1,0 +1,20 @@
+# Sonoff TX Ultimate (EU) | Shared node configuration | identity, logging and restart control
+
+preferences:
+  flash_write_interval: 24h
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+logger:
+  level: DEBUG
+  logs:
+    tx_ultimate_touch: INFO
+    ledlogic: DEBUG
+    touchguard: DEBUG
+    espnowlogic: DEBUG
+
+button:
+  - platform: restart
+    name: "${name} Restart"

@@ -1,0 +1,55 @@
+name: Validate ESPHome profiles
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ESPHOME_IMAGE: ghcr.io/esphome/esphome:2026.12.3
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+  compile:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - txu-1gang.yaml
+          - txu-2gang.yaml
+          - txu-3gang.yaml
+          - txu-4gang.yaml
+          - txu-espnow-owner.yaml
+          - txu-espnow-remote.yaml
+          - txu-espnow-owner-nplus1.yaml
+          - txu-espnow-extra-remote.yaml
+          - txu-espnow-extra-mirror.yaml
+    steps:
+      - name: Check out source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Create dummy secrets
+        run: cp secrets.example.yaml secrets.yaml
+      - name: Get ESPHome
+        run: docker pull "$ESPHOME_IMAGE"
+      - name: Validate configuration
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: docker run --rm -v "$PWD:/config" "$ESPHOME_IMAGE" config "/config/$CONFIG"
+      - name: Compile firmware (no upload)
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: docker run --rm -v "$PWD:/config" "$ESPHOME_IMAGE" compile "/config/$CONFIG"

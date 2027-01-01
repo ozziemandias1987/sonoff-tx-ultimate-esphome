@@ -1,0 +1,16 @@
+# Sonoff TX Ultimate (EU) | Field output | local physical relay
+# Include once per physical relay. Vars: slot, relay_pin.
+# ESP-NOW owners use this same local relay plus separate owner bindings.
+
+switch:
+  - platform: gpio
+    id: relay_${slot}
+    name: "${name} L${slot}"
+    pin: ${relay_pin}
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - script.execute: refresh_led_default
+    on_turn_off:
+      then:
+        - script.execute: refresh_led_default

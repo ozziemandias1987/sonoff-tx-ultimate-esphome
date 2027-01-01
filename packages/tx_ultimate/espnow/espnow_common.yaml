@@ -1,0 +1,6 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | command pulse and owner-state freshness settings
+
+substitutions:
+  # >250 ms full-update interval, so a command can be sent in several packets.
+  espnow_command_pulse: 600ms
+  espnow_state_timeout_ms: "3000"

@@ -1,0 +1,29 @@
+# Sonoff TX Ultimate (EU) | Shared time and solar events | Home Assistant time source
+# Automatic nightlight refresh on time synchronization and every five minutes.
+
+time:
+  - platform: homeassistant
+    id: txu_ha_time
+    on_time:
+      - seconds: 0
+        minutes: /5
+        then:
+          - script.execute: refresh_nightlight
+    on_time_sync:
+      then:
+        - script.execute: refresh_nightlight
+        - script.execute: refresh_led_default
+
+sun:
+  latitude: ${latitude}
+  longitude: ${longitude}
+
+  on_sunrise:
+    then:
+      - script.execute: refresh_nightlight
+      - script.execute: refresh_led_default
+
+  on_sunset:
+    then:
+      - script.execute: refresh_nightlight
+      - script.execute: refresh_led_default

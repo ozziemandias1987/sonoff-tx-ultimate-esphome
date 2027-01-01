@@ -1,0 +1,105 @@
+# Sonoff TX Ultimate (EU) | Shared scripts | touch, vibration, automatic nightlight and LED rendering
+
+script:
+  - id: unlock_touch
+    mode: restart
+    then:
+      - delay: ${touch_lock_time}
+      - lambda: |-
+          id(touch_locked) = false;
+          ESP_LOGD("touchguard", "touch unlocked");
+
+  - id: touch_action
+    mode: single
+    parameters:
+      pos: int
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (!id(boot_ready)) {
+                ESP_LOGD("touchguard", "touch ignored - boot not ready, pos=%d", pos);
+                return false;
+              }
+              if (pos < 1 || pos > 10) {
+                ESP_LOGW("touchguard", "invalid touch position ignored: pos=%d", pos);
+                return false;
+              }
+              if (id(touch_locked)) {
+                ESP_LOGD("touchguard", "touch ignored - locked, pos=%d", pos);
+                return false;
+              }
+              id(touch_locked) = true;
+              return true;
+          then:
+            - switch.turn_on: vibra
+            - script.execute:
+                id: handle_touch
+                pos: !lambda "return pos;"
+            - script.execute: unlock_touch
+
+  - id: handle_touch
+    mode: single
+    parameters:
+      pos: int
+    then:
+      - if:
+          condition:
+            lambda: "return pos < 1 || pos > 10;"
+          then:
+            - lambda: |-
+                ESP_LOGW("touchguard",
+                         "invalid touch position ignored: pos=%d",
+                         pos);
+            - script.stop: handle_touch
+
+  - id: refresh_nightlight
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return ${nightlight_default_enabled} && id(txu_ha_time).now().is_valid();"
+          then:
+            - if:
+                condition:
+                  - sun.is_below_horizon
+                then:
+                  - switch.turn_on: nightlight
+                else:
+                  - switch.turn_off: nightlight
+          else:
+            - switch.turn_off: nightlight
+
+  - id: refresh_led_default
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return !id(boot_ready);"
+          then:
+            - logger.log:
+                level: DEBUG
+                tag: ledlogic
+                format: "refresh skipped - boot not ready"
+            - script.stop: refresh_led_default
+
+      - lambda: |-
+          id(led_any_active) = false;
+          ESP_LOGD("ledlogic", "refresh: nightlight=%d nightlight_active=%d",
+                   id(nightlight).state, id(nightlight_active).state);
+
+      - light.turn_on:
+          id: leds
+          brightness: ${led_brightness}
+          red: 0%
+          green: 0%
+          blue: 0%
+          transition_length: 0s
+
+      - light.addressable_set:
+          id: leds
+          range_from: 0
+          range_to: 27
+          red: 0%
+          green: 0%
+          blue: 0%

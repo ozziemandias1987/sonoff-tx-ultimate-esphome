@@ -1,0 +1,59 @@
+# Sonoff TX Ultimate (EU) | Shared outputs | vibration, touch-panel power and 28-pixel backlight
+# Nightlight is the automatic locator; Nightlight Active is the manual override.
+
+switch:
+  - platform: gpio
+    id: vibra
+    pin: ${vibra_motor_pin}
+    name: "${name} Vibration"
+    internal: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - delay: ${vibra_time}
+        - switch.turn_off: vibra
+
+  - platform: gpio
+    name: "Touch Panel Power"
+    pin:
+      number: ${touchpanel_power_pin}
+      inverted: true
+    id: touch_power
+    internal: true
+    restore_mode: ALWAYS_ON
+
+  - platform: template
+    name: "Nightlight"
+    id: nightlight
+    internal: true
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - script.execute: refresh_led_default
+    on_turn_off:
+      then:
+        - script.execute: refresh_led_default
+
+  - platform: template
+    name: "Nightlight Active"
+    id: nightlight_active
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - script.execute: refresh_led_default
+    on_turn_off:
+      then:
+        - script.execute: refresh_led_default
+
+light:
+  - platform: esp32_rmt_led_strip
+    channel_colors: GRB
+    chipset: WS2811
+    pin: ${led_pin}
+    num_leds: 28
+    name: "${name} Backlight"
+    id: leds
+    internal: true
+    default_transition_length: 0s

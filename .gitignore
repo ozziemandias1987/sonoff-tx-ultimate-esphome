@@ -1,0 +1,40 @@
+# Local credentials and overrides
+secrets.yaml
+secrets.yml
+secrets.*.yaml
+!secrets.example.yaml
+.local/
+local/
+# ESPHome, build output and local device state
+.esphome/
+.esphome*
+.device-builder*
+.cli-env.sh
+build/
+.pioenvs/
+.piolibdeps/
+*.bin
+*.elf
+*.map
+*.hex
+*.log
+*.bak
+*.bak.*
+# Developer artifacts
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.DS_Store
+Thumbs.db
+# Private exports and credentials — never import deployment archives
+*.tar
+*.tar.gz
+*.zip
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+
+/packages/local/

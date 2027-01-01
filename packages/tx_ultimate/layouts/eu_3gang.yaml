@@ -1,0 +1,77 @@
+# Sonoff TX Ultimate (EU) | EU 3-gang | boot initialization and touch/LED geometry
+# Initialize the active touch sensors and refresh the indicators.
+
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - delay: 3s
+      - lambda: |-
+          id(touch_locked) = false;
+          id(boot_ready) = true;
+      - binary_sensor.template.publish:
+          id: touchfield_1
+          state: OFF
+      - binary_sensor.template.publish:
+          id: touchfield_2
+          state: OFF
+      - binary_sensor.template.publish:
+          id: touchfield_3
+          state: OFF
+      - script.execute: refresh_nightlight
+      - script.execute: refresh_led_default
+
+# Append geometry-specific dispatch actions to the shared handle_touch script.
+script:
+  - id: !extend handle_touch
+    then:
+      - !include
+        file: touch_range.yaml
+        vars: {slot: "1", pos_min: "1", pos_max: "3"}
+      - !include
+        file: touch_range.yaml
+        vars: {slot: "2", pos_min: "4", pos_max: "7"}
+      - !include
+        file: touch_range.yaml
+        vars: {slot: "3", pos_min: "8", pos_max: "10"}
+
+  # Render each field from the same role-independent geometry.
+  - id: !extend refresh_led_default
+    then:
+      # L1
+      - !include
+        file: led_field.yaml
+        vars:
+          switch_id: "${field_l1_switch}"
+          available: "${field_l1_available}"
+          primary_from: "11"
+          primary_to: "21"
+          has_secondary: "false"
+          secondary_from: "0"
+          secondary_to: "0"
+          locator: "21"
+      # L2
+      - !include
+        file: led_field.yaml
+        vars:
+          switch_id: "${field_l2_switch}"
+          available: "${field_l2_available}"
+          primary_from: "7"
+          primary_to: "9"
+          has_secondary: "true"
+          secondary_from: "22"
+          secondary_to: "24"
+          locator: "23"
+      # L3
+      - !include
+        file: led_field.yaml
+        vars:
+          switch_id: "${field_l3_switch}"
+          available: "${field_l3_available}"
+          primary_from: "0"
+          primary_to: "6"
+          has_secondary: "true"
+          secondary_from: "25"
+          secondary_to: "27"
+          locator: "25"
+      - !include led_finish.yaml

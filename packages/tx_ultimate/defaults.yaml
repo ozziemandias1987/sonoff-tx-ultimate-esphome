@@ -1,0 +1,18 @@
+# Sonoff TX Ultimate (EU) | Shared defaults | timings, colors and ESP-NOW settings
+# Override substitutions in the individual installation configuration as needed.
+# RGB components use percentages (0-100); LED brightness uses a 0-1 fraction.
+
+substitutions:
+  vibra_time: 150ms
+  # The touch sensor pulse ends before the global touch lock expires.
+  button_on_time: 120ms
+  touch_lock_time: 150ms
+
+  led_brightness: "0.2"
+  button_color: "{100,0,0}"
+
+  nightlight_default_enabled: "true"
+  nightlight_color: "{0,0,100}"
+
+  espnow_update_interval: 250ms
+  espnow_rolling_code: "true"

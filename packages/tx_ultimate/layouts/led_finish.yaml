@@ -1,0 +1,11 @@
+# Sonoff TX Ultimate (EU) | Layout fragment | finish rendering
+# Preserve the existing behavior: strip off when no available field is ON
+# and neither automatic nor manual nightlight is active.
+
+if:
+  condition:
+    lambda: "return !id(led_any_active) && !id(nightlight).state && !id(nightlight_active).state;"
+  then:
+    - light.turn_off:
+        id: leds
+        transition_length: 0s

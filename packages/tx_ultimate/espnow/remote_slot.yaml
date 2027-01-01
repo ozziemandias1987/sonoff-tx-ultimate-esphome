@@ -1,0 +1,111 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | virtual relay, command pulse and link freshness
+
+# Include once per virtual touch zone.
+# vars: slot, owner_slot, peer_name, transport_name
+# State is published only on confirmed owner reports. A timeout blocks commands
+# and allows the shared LED renderer to hide stale state.
+
+globals:
+  - id: remote_l${slot}_seen
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+  - id: remote_l${slot}_last_seen
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+
+  - id: remote_l${slot}_request
+    type: int
+    restore_value: no
+    initial_value: "0"
+
+binary_sensor:
+  - platform: packet_transport
+    transport_id: ${transport_name}
+    provider: ${peer_name}
+    id: remote_l${slot}_owner_state
+    remote_id: txu2_l${owner_slot}_state
+    internal: true
+    on_raw_value:
+      then:
+        - lambda: |-
+            const bool changed = !id(remote_l${slot}_seen) ||
+                                 id(virt_${slot}).state != x;
+            id(remote_l${slot}_seen) = true;
+            id(remote_l${slot}_last_seen) = millis();
+            if (changed) {
+              id(virt_${slot}).publish_state(x);
+              id(refresh_led_default).execute();
+            }
+
+  - platform: template
+    id: remote_l${slot}_online
+    name: "${name} L${slot} ESP-NOW Link"
+    device_class: connectivity
+    entity_category: diagnostic
+    trigger_on_initial_state: true
+    lambda: |-
+      return id(remote_l${slot}_seen) &&
+             (uint32_t)(millis() - id(remote_l${slot}_last_seen)) <= ${espnow_state_timeout_ms};
+    on_state:
+      then:
+        - script.execute: refresh_led_default
+
+  - platform: template
+    id: remote_l${slot}_request_on
+    internal: true
+    lambda: "return id(remote_l${slot}_request) == 1;"
+
+  - platform: template
+    id: remote_l${slot}_request_off
+    internal: true
+    lambda: "return id(remote_l${slot}_request) == 2;"
+
+script:
+  - id: remote_l${slot}_send
+    mode: single
+    parameters:
+      desired: bool
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(boot_ready) && id(remote_l${slot}_seen) &&
+                     (uint32_t)(millis() - id(remote_l${slot}_last_seen)) <= ${espnow_state_timeout_ms};
+          then:
+            - lambda: |-
+                id(remote_l${slot}_request) = desired ? 1 : 2;
+            - delay: ${espnow_command_pulse}
+            - lambda: |-
+                id(remote_l${slot}_request) = 0;
+          else:
+            - logger.log:
+                level: WARN
+                tag: espnowlogic
+                format: "L${slot} command ignored: owner state unavailable"
+
+switch:
+  - platform: template
+    id: virt_${slot}
+    name: "${name} L${slot}"
+    optimistic: false
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - script.execute:
+          id: remote_l${slot}_send
+          desired: true
+    turn_off_action:
+      - script.execute:
+          id: remote_l${slot}_send
+          desired: false
+
+# Export explicit commands to the configured owner transport.
+packet_transport:
+  - id: !extend ${transport_name}
+    binary_sensors:
+      - id: remote_l${slot}_request_on
+        broadcast_id: txu2_l${owner_slot}_on
+      - id: remote_l${slot}_request_off
+        broadcast_id: txu2_l${owner_slot}_off

@@ -1,0 +1,16 @@
+# Sonoff TX Ultimate (EU) | Field input | momentary touch sensor
+# Include once per field. Vars: slot, target_id (local or virtual switch ID).
+# Only the selected switch defines whether the field is local or remote.
+
+binary_sensor:
+  - platform: template
+    name: "Touchfield ${slot}"
+    id: touchfield_${slot}
+    on_press:
+      then:
+        - switch.toggle: ${target_id}
+        - delay: ${button_on_time}
+        - binary_sensor.template.publish:
+            id: touchfield_${slot}
+            state: OFF
+        - script.execute: refresh_led_default

@@ -1,0 +1,10 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | authoritative logical relay state
+
+# Include once per physical relay which is shared with one or more peers.
+# vars: owner_slot, relay_id
+binary_sensor:
+  - platform: template
+    id: owner_state_l${owner_slot}
+    internal: true
+    lambda: |-
+      return id(${relay_id}).state;

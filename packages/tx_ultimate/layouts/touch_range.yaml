@@ -1,0 +1,10 @@
+# Sonoff TX Ultimate (EU) | Layout fragment | one inclusive touch range
+# Vars: slot, pos_min, pos_max. The geometry is independent of the switch role.
+
+if:
+  condition:
+    lambda: "return pos >= ${pos_min} && pos <= ${pos_max};"
+  then:
+    - binary_sensor.template.publish:
+        id: touchfield_${slot}
+        state: ON

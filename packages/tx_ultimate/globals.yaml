@@ -1,0 +1,27 @@
+# Sonoff TX Ultimate (EU) | Shared runtime state | colors, touch lock, boot readiness and LED rendering
+
+globals:
+  - id: nightlight_color
+    type: int[3]
+    restore_value: no
+    initial_value: ${nightlight_color}
+
+  - id: button_color
+    type: int[3]
+    restore_value: no
+    initial_value: ${button_color}
+
+  - id: touch_locked
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+  - id: boot_ready
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+  - id: led_any_active
+    type: bool
+    restore_value: no
+    initial_value: "false"

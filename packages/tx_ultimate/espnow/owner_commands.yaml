@@ -1,0 +1,41 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | owner state publication and explicit ON/OFF requests
+
+# Include once per (peer, controlled local relay).
+# vars: peer_tag, peer_name, transport_name, owner_slot, relay_id
+binary_sensor:
+  - platform: packet_transport
+    transport_id: ${transport_name}
+    provider: ${peer_name}
+    id: cmd_rx_${peer_tag}_l${owner_slot}_on
+    remote_id: txu2_l${owner_slot}_on
+    internal: true
+    trigger_on_initial_state: false
+    on_press:
+      then:
+        - if:
+            condition:
+              lambda: "return id(boot_ready);"
+            then:
+              - switch.turn_on: ${relay_id}
+
+  - platform: packet_transport
+    transport_id: ${transport_name}
+    provider: ${peer_name}
+    id: cmd_rx_${peer_tag}_l${owner_slot}_off
+    remote_id: txu2_l${owner_slot}_off
+    internal: true
+    trigger_on_initial_state: false
+    on_press:
+      then:
+        - if:
+            condition:
+              lambda: "return id(boot_ready);"
+            then:
+              - switch.turn_off: ${relay_id}
+
+# Export the authoritative relay state to this particular peer.
+packet_transport:
+  - id: !extend ${transport_name}
+    binary_sensors:
+      - id: owner_state_l${owner_slot}
+        broadcast_id: txu2_l${owner_slot}_state

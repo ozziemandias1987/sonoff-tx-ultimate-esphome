@@ -1,0 +1,32 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | optional physical mirror
+# Include after remote_slot for the same slot instead of local_relay.
+# Vars: slot, relay_pin. The virtual switch remains the public entity.
+# The separate GPIO follows confirmed owner reports. It never sends commands.
+# With stale reports the GPIO holds its last state; it boots OFF and re-syncs.
+
+switch:
+  - platform: gpio
+    id: mirror_relay_${slot}
+    name: "${name} L${slot} GPIO Internal"
+    internal: true
+    pin: ${relay_pin}
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - script.execute: refresh_led_default
+    on_turn_off:
+      then:
+        - script.execute: refresh_led_default
+
+binary_sensor:
+  - id: !extend remote_l${slot}_owner_state
+    on_raw_value:
+      then:
+        - lambda: |-
+            if (id(boot_ready) && id(mirror_relay_${slot}).state != x) {
+              if (x) {
+                id(mirror_relay_${slot}).turn_on();
+              } else {
+                id(mirror_relay_${slot}).turn_off();
+              }
+            }

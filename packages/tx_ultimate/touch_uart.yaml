@@ -1,0 +1,36 @@
+# Sonoff TX Ultimate (EU) | Shared touch input | UART and gesture dispatch
+# Only press events invoke the positional touch action. Release events are logged.
+
+uart:
+  tx_pin: ${uart_tx_pin}
+  rx_pin: ${uart_rx_pin}
+  id: my_uart
+  baud_rate: 115200
+  data_bits: 8
+  stop_bits: 1
+  parity: NONE
+
+tx_ultimate_touch:
+  id: tx_touch
+  uart: my_uart
+
+  on_press:
+    - lambda: |-
+        ESP_LOGD("touchguard", "PRESS pos=%d state=%d", touch.x, touch.state);
+    - script.execute:
+        id: touch_action
+        pos: !lambda "return touch.x;"
+
+  on_release:
+    - lambda: |-
+        ESP_LOGD("touchguard", "RELEASE pos=%d state=%d", touch.x, touch.state);
+
+  on_full_touch_release:
+    - lambda: |-
+        ESP_LOGW("touchguard", "FULL_TOUCH_RELEASE pos=%d state=%d - ignored",
+                 touch.x, touch.state);
+
+  on_long_touch_release:
+    - lambda: |-
+        ESP_LOGD("touchguard", "LONG_TOUCH_RELEASE pos=%d state=%d - ignored",
+                 touch.x, touch.state);

@@ -1,0 +1,82 @@
+# Sonoff TX Ultimate (EU) | EU 3-gang | ESP-NOW remote | L1 local, L2/L3 remote
+
+substitutions:
+  name: "txu-remote"
+  friendly_name: "txu-remote"
+
+  # ESP-NOW peer station MACs; names must match the peer esphome.name.
+  peer_owner_mac: !secret espnow_owner_mac
+  peer_owner_name: "txu-owner"
+
+  # Logical switches and availability bind the same geometry to any role.
+  field_l1_switch: "relay_1"
+  field_l1_available: "true"
+  field_l2_switch: "virt_2"
+  field_l2_available: "id(remote_l2_online).state"
+  field_l3_switch: "virt_3"
+  field_l3_available: "id(remote_l3_online).state"
+
+packages:
+  # Shared defaults
+  txu_defaults: !include packages/tx_ultimate/defaults.yaml
+  # Shared network and location; values are loaded from secrets.yaml
+  txu_location: !include packages/tx_ultimate/location.yaml
+  txu_network: !include packages/tx_ultimate/network.yaml
+
+  # Shared device packages
+  txu_common: !include packages/tx_ultimate/common.yaml
+  txu_globals: !include packages/tx_ultimate/globals.yaml
+  txu_common_hardware: !include packages/tx_ultimate/common_hardware.yaml
+  txu_common_pins: !include packages/tx_ultimate/common_pins.yaml
+  txu_time_sun: !include packages/tx_ultimate/time_sun.yaml
+  txu_common_scripts: !include packages/tx_ultimate/common_scripts.yaml
+
+  # Shared output and touch interface
+  txu_common_outputs: !include packages/tx_ultimate/common_outputs.yaml
+  txu_touch_uart: !include packages/tx_ultimate/touch_uart.yaml
+  # ESP-NOW v2 transport
+  txu_espnow_common: !include packages/tx_ultimate/espnow/espnow_common.yaml
+  txu_espnow: !include
+    file: packages/tx_ultimate/espnow/transport.yaml
+    vars:
+      transport_name: "pt_espnow"
+      peer_mac: "${peer_owner_mac}"
+      peer_name: "${peer_owner_name}"
+  # Gang-specific touch/LED geometry and boot initialization
+  txu_layout: !include packages/tx_ultimate/layouts/eu_3gang.yaml
+
+  # Field bindings (touch input and optional physical relay)
+  # L1: local physical relay
+  txu_touch_l1: !include
+    file: packages/tx_ultimate/fields/touch.yaml
+    vars: {slot: "1", target_id: "${field_l1_switch}"}
+  txu_relay_l1: !include
+    file: packages/tx_ultimate/fields/local_relay.yaml
+    vars: {slot: "1", relay_pin: "${relay_1_pin}"}
+
+  # L2: remote virtual switch
+  txu_touch_l2: !include
+    file: packages/tx_ultimate/fields/touch.yaml
+    vars: {slot: "2", target_id: "${field_l2_switch}"}
+
+  # L3: remote virtual switch
+  txu_touch_l3: !include
+    file: packages/tx_ultimate/fields/touch.yaml
+    vars: {slot: "3", target_id: "${field_l3_switch}"}
+
+  # Remote field bindings
+  txu_remote_slot_l2: !include
+    file: packages/tx_ultimate/espnow/remote_slot.yaml
+    vars:
+      slot: "2"
+      owner_slot: "1"
+      peer_name: "${peer_owner_name}"
+      transport_name: "pt_espnow"
+
+  txu_remote_slot_l3: !include
+    file: packages/tx_ultimate/espnow/remote_slot.yaml
+    vars:
+      slot: "3"
+      owner_slot: "2"
+      peer_name: "${peer_owner_name}"
+      transport_name: "pt_espnow"

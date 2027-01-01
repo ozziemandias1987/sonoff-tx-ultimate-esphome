@@ -1,0 +1,25 @@
+# Sonoff TX Ultimate (EU) | ESP-NOW v2 | one peer transport
+# Include once per peer, not once per field.
+# Vars: transport_name (unique local ID), peer_mac, peer_name.
+# owner_commands and remote_slot packages append their own exported signals.
+# Multiple instances share espnow_component and merge the peer list.
+
+espnow:
+  id: espnow_component
+  peers:
+    - ${peer_mac}
+
+packet_transport:
+  - platform: espnow
+    id: ${transport_name}
+    espnow_id: espnow_component
+    peer_address: ${peer_mac}
+    update_interval: ${espnow_update_interval}
+    encryption: !secret espnow_password
+    rolling_code_enable: ${espnow_rolling_code}
+
+    binary_sensors: []
+
+    providers:
+      - name: ${peer_name}
+        encryption: !secret espnow_password
